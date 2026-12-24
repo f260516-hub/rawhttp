@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>rawhttp notes</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem}input{width:75%;padding:.5rem}button{padding:.5rem 1rem}li{margin:.4rem 0}</style></head>
+<body>
+<h1>rawhttp notes</h1>
+<p>This page and its API are served by an HTTP/1.1 server written from raw sockets.</p>
+<form id="f"><input id="t" placeholder="Write a note" required> <button>Add</button></form>
+<ul id="list"></ul>
+<script>
+async function load() {
+  const notes = await (await fetch('/api/notes')).json();
+  const ul = document.getElementById('list'); ul.innerHTML = '';
+  for (const n of notes) {
+    const li = document.createElement('li'); li.textContent = n.text + ' ';
+    const b = document.createElement('button'); b.textContent = 'delete';
+    b.onclick = async () => { await fetch('/api/notes/' + n.id, { method: 'DELETE' }); load(); };
+    li.appendChild(b); ul.appendChild(li);
+  }
+}
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  await fetch('/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: document.getElementById('t').value }) });
+  document.getElementById('t').value = ''; load();
+};
+load();
+</script>
+</body></html>
